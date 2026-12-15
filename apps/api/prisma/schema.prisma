@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// 账户类型：决定能看到哪一端的菜单和哪些数据
+enum AccountType {
+  PLATFORM // 平台管理员
+  FACTORY  // 工厂
+  MERCHANT // 商户
+}
+
+model Factory {
+  id        Int      @id @default(autoincrement())
+  name      String
+  country   String?
+  enabled   Boolean  @default(true)
+  remark    String?
+  createdAt DateTime @default(now())
+  users     User[]
+  roles     Role[]
+}
+
+model Merchant {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String?
+  balance   Decimal  @default(0) @db.Decimal(12, 2)
+  enabled   Boolean  @default(true)
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+  users     User[]
+  roles     Role[]
+}
+
+model Role {
+  id          Int         @id @default(autoincrement())
+  name        String
+  accountType AccountType
+  /// 角色归属：工厂角色属于某工厂，商户角色属于某商户，平台角色两者都为空
+  factoryId   Int?
+  merchantId  Int?
+  factory     Factory?    @relation(fields: [factoryId], references: [id])
+  merchant    Merchant?   @relation(fields: [merchantId], references: [id])
+  /// 权限码列表，例如 ["users:view", "orders:view"]
+  permissions String[]
+  isAdmin     Boolean     @default(false) // 拥有该账户类型的全部权限
+  createdAt   DateTime    @default(now())
+  users       User[]
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  username     String      @unique
+  passwordHash String
+  nickname     String?
+  phone        String?
+  enabled      Boolean     @default(true)
+  accountType  AccountType
+  factoryId    Int?
+  merchantId   Int?
+  factory      Factory?    @relation(fields: [factoryId], references: [id])
+  merchant     Merchant?   @relation(fields: [merchantId], references: [id])
+  roles        Role[]
+  lastLoginAt  DateTime?
+  createdAt    DateTime    @default(now())
+}

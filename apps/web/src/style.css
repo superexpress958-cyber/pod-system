@@ -1,0 +1,4 @@
+html, body, #app { margin: 0; height: 100%; font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f5f7fa; }
+.page { padding: 16px; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.card { background: #fff; border-radius: 8px; padding: 16px; }
