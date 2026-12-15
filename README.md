@@ -10,7 +10,7 @@
 
 ## 本地运行
 ```bash
-pnpm install
+pnpm install                          # 需要 pnpm 12（会自动生成 Prisma Client）
 docker compose up -d                 # 启动 PostgreSQL（或用本机的 Postgres）
 cp apps/api/.env.example apps/api/.env
 pnpm --filter api prisma migrate dev # 建表
