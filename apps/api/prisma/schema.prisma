@@ -69,3 +69,125 @@ model User {
   lastLoginAt  DateTime?
   createdAt    DateTime    @default(now())
 }
+
+// ================= 第二期：产品模板、素材、设计 =================
+
+model Category {
+  id        Int               @id @default(autoincrement())
+  name      String
+  sort      Int               @default(0)
+  templates ProductTemplate[]
+}
+
+/// 平台维护的可定制产品（白胚），商户在此基础上设计
+model ProductTemplate {
+  id            Int               @id @default(autoincrement())
+  code          String            @unique
+  name          String
+  enName        String?
+  categoryId    Int?
+  category      Category?         @relation(fields: [categoryId], references: [id])
+  mainImage     String?
+  material      String?
+  weightGrams   Int?
+  process       String? // 生产工艺，如 DTG / 热转印
+  leadTimeHours Int               @default(48) // 生产周期
+  description   String?
+  tags          String[] // 新品 / 热卖 / 促销 / 降价
+  published     Boolean           @default(false) // 上架后商户可见
+  colors        TemplateColor[]
+  sizes         TemplateSize[]
+  variants      TemplateVariant[]
+  surfaces      PrintSurface[]
+  products      MyProduct[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+}
+
+model TemplateColor {
+  id         Int             @id @default(autoincrement())
+  templateId Int
+  template   ProductTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  name       String
+  hex        String // 颜色值，用于设计器底色预览
+  sort       Int             @default(0)
+}
+
+model TemplateSize {
+  id         Int             @id @default(autoincrement())
+  templateId Int
+  template   ProductTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  name       String
+  sort       Int             @default(0)
+}
+
+/// 颜色 × 尺码 的变体，各自定价
+model TemplateVariant {
+  id         Int             @id @default(autoincrement())
+  templateId Int
+  template   ProductTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  colorName  String
+  sizeName   String
+  sku        String
+  price      Decimal         @db.Decimal(10, 2)
+  enabled    Boolean         @default(true)
+
+  @@unique([templateId, colorName, sizeName])
+}
+
+/// 印刷面（A面/B面…）：效果底图 + 可印区域（底图像素坐标）+ 实际印刷尺寸
+model PrintSurface {
+  id          Int             @id @default(autoincrement())
+  templateId  Int
+  template    ProductTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  name        String // A面 / B面
+  mockupImage String? // 产品效果底图（透明或白底），设计器按颜色给它上色
+  areaX       Int // 可印区域在底图上的位置（像素）
+  areaY       Int
+  areaW       Int
+  areaH       Int
+  printWidthCm  Float // 实际印刷尺寸，例如 31 x 39 cm
+  printHeightCm Float
+  dpi         Int             @default(150)
+  sort        Int             @default(0)
+}
+
+model ArtFolder {
+  id         Int        @id @default(autoincrement())
+  merchantId Int
+  name       String
+  images     ArtImage[]
+  createdAt  DateTime   @default(now())
+}
+
+/// 商户素材
+model ArtImage {
+  id         Int        @id @default(autoincrement())
+  merchantId Int
+  folderId   Int?
+  folder     ArtFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  name       String
+  url        String
+  width      Int
+  height     Int
+  shared     Boolean    @default(false) // 共享给本商户所有账号之外的共享素材库
+  createdAt  DateTime   @default(now())
+}
+
+/// 商户的成品：某个模板 + 每个印刷面的设计
+model MyProduct {
+  id          Int             @id @default(autoincrement())
+  merchantId  Int
+  createdById Int
+  templateId  Int
+  template    ProductTemplate @relation(fields: [templateId], references: [id])
+  code        String          @unique
+  name        String
+  colors      String[] // 选中的颜色
+  sizes       String[] // 选中的尺码
+  /// 每个印刷面：{ surfaceId, canvas(Fabric JSON), previewUrl, printFileUrl }
+  designs     Json
+  mainPreview String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}

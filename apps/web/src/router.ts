@@ -11,6 +11,14 @@ const pages: Record<string, () => Promise<any>> = {
   '/system/roles': () => import('./views/system/Roles.vue'),
   '/factories': () => import('./views/orgs/Factories.vue'),
   '/merchants': () => import('./views/orgs/Merchants.vue'),
+  '/products/templates': () => import('./views/products/Templates.vue'),
+  '/products/templates/edit/:id': () => import('./views/products/TemplateEdit.vue'),
+  '/design/choose-product': () => import('./views/design/ChooseProduct.vue'),
+  '/design/choose-product/:id': () => import('./views/design/ProductDetail.vue'),
+  '/design/editor': () => import('./views/design/Designer.vue'),
+  '/art/mine': () => import('./views/art/MyArt.vue'),
+  '/art/shared': () => import('./views/art/SharedArt.vue'),
+  '/my-products/list': () => import('./views/design/MyProducts.vue'),
 }
 
 export const router = createRouter({
@@ -41,8 +49,9 @@ router.beforeEach(async (to) => {
       return '/login'
     }
   }
-  // 只能进入自己菜单里有的页面
-  const allowed = flattenMenus(auth.profile!.menus)
-  if (to.path !== '/forbidden' && !allowed[to.path]) return '/forbidden'
+  // 只能进入自己菜单里有的页面（及其子页面，例如 /products/templates/edit/1）
+  const allowed = Object.keys(flattenMenus(auth.profile!.menus))
+  const ok = allowed.some((p) => to.path === p || to.path.startsWith(p + '/'))
+  if (to.path !== '/forbidden' && !ok) return '/forbidden'
   return true
 })
