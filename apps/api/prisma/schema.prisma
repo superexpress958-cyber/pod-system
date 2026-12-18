@@ -38,6 +38,7 @@ model Merchant {
   roles     Role[]
   orders       Order[]
   transactions MerchantTransaction[]
+  shops        Shop[]
 }
 
 model Role {
@@ -200,6 +201,7 @@ model MyProduct {
 model Shop {
   id         Int      @id @default(autoincrement())
   merchantId Int
+  merchant   Merchant @relation(fields: [merchantId], references: [id])
   name       String
   platform   String // Amazon / Shein / Temu / 自营 …
   sellerId   String?

@@ -32,6 +32,20 @@ async function save() {
   visible.value = false
   load()
 }
+
+// 商户充值 / 人工调整余额
+const rc = ref({ visible: false, id: 0, name: '', balance: '0', type: 'RECHARGE', amount: 100, remark: '' })
+function openRecharge(row: any) {
+  rc.value = { visible: true, id: row.id, name: row.name, balance: row.balance, type: 'RECHARGE', amount: 100, remark: '' }
+}
+async function doRecharge() {
+  const { id, type, amount, remark } = rc.value
+  if (!amount || (type === 'RECHARGE' && amount <= 0)) return ElMessage.warning('请输入金额')
+  await api.post(`/merchants/${id}/recharge`, { type, amount, remark: remark || undefined })
+  ElMessage.success('已入账')
+  rc.value.visible = false
+  load()
+}
 </script>
 
 <template>
@@ -48,8 +62,11 @@ async function save() {
         <el-table-column label="启用" width="70">
           <template #default="{ row }"><el-tag :type="row.enabled ? 'success' : 'info'">{{ row.enabled ? '是' : '否' }}</el-tag></template>
         </el-table-column>
-        <el-table-column v-if="canManage" label="操作" width="90">
-          <template #default="{ row }"><el-button link type="primary" @click="open(row)">编辑</el-button></template>
+        <el-table-column v-if="canManage" label="操作" :width="kind === 'merchants' ? 140 : 90">
+          <template #default="{ row }">
+            <el-button link type="primary" @click="open(row)">编辑</el-button>
+            <el-button v-if="kind === 'merchants'" link type="success" @click="openRecharge(row)">充值</el-button>
+          </template>
         </el-table-column>
       </el-table>
     </div>
@@ -71,6 +88,16 @@ async function save() {
         <el-button @click="visible = false">取消</el-button>
         <el-button type="primary" @click="save">保存</el-button>
       </template>
+    </el-dialog>
+
+    <el-dialog v-model="rc.visible" :title="'充值：' + rc.name" width="420px">
+      <el-form label-width="80px">
+        <el-form-item label="当前余额">¥{{ Number(rc.balance).toFixed(2) }}</el-form-item>
+        <el-form-item label="类型"><el-radio-group v-model="rc.type"><el-radio value="RECHARGE">充值</el-radio><el-radio value="ADJUST">人工调整（可填负数）</el-radio></el-radio-group></el-form-item>
+        <el-form-item label="金额"><el-input-number v-model="rc.amount" :precision="2" :step="100" /></el-form-item>
+        <el-form-item label="备注"><el-input v-model="rc.remark" placeholder="如：银行转账 12/18" /></el-form-item>
+      </el-form>
+      <template #footer><el-button @click="rc.visible = false">取消</el-button><el-button type="primary" @click="doRecharge">确认入账</el-button></template>
     </el-dialog>
   </div>
 </template>

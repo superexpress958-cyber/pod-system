@@ -305,6 +305,9 @@ importers:
       fabric:
         specifier: ^7.4.0
         version: 7.4.0(supports-color@7.2.0)
+      jsbarcode:
+        specifier: ^3.12.3
+        version: 3.12.3
       pinia:
         specifier: ^4.1.0
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))
@@ -2165,6 +2168,9 @@ packages:
 
   js-tokens@10.0.2:
     resolution: {integrity: sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==}
+
+  jsbarcode@3.12.3:
+    resolution: {integrity: sha512-CuHU9hC6dPsHF5oVFMo8NW76uQVjH4L22CsP4hW+dNnGywJHC/B0ThA1CTDVLnxKLrrpYdicBLnd2xsgTfRnvg==}
 
   jsdom@26.1.0:
     resolution: {integrity: sha512-Cvc9WUhxSMEo4McES3P7oK3QaXldCfNWp7pl2NNeiIFlCoLr3kfq9kb1fxftiwk1FLV7CvpvDfonxtzUDeSOPg==}
@@ -4916,6 +4922,8 @@ snapshots:
   jiti@2.7.0: {}
 
   js-tokens@10.0.2: {}
+
+  jsbarcode@3.12.3: {}
 
   jsdom@26.1.0(canvas@3.2.5)(supports-color@7.2.0):
     dependencies:

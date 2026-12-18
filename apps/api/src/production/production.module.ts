@@ -105,7 +105,7 @@ export class ProductionService {
     const where: Prisma.ProductionPlanWhereInput = {
       factoryId: fid,
       completed: q.completed === 'true',
-      ...(q.keyword ? { name: { contains: q.keyword, mode: 'insensitive' } } : {}),
+      ...(q.keyword ? { OR: [{ name: { contains: q.keyword, mode: 'insensitive' } }, { batchNo: q.keyword.trim() }] } : {}),
       ...(q.code ? { items: { some: { OR: [{ barcode: q.code }, { order: { orderNo: q.code } }] } } } : {}),
     };
     const page = Math.max(1, +q.page || 1);

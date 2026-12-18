@@ -19,6 +19,21 @@ const pages: Record<string, () => Promise<any>> = {
   '/art/mine': () => import('./views/art/MyArt.vue'),
   '/art/shared': () => import('./views/art/SharedArt.vue'),
   '/my-products/list': () => import('./views/design/MyProducts.vue'),
+  // 第三期：订单、生产、发货
+  '/orders/fbm': () => import('./views/orders/Orders.vue'),
+  '/system/shops': () => import('./views/orders/Shops.vue'),
+  '/merchants/shops': () => import('./views/orders/Shops.vue'),
+  '/system/bills': () => import('./views/finance/Transactions.vue'),
+  '/merchants/transactions': () => import('./views/finance/Transactions.vue'),
+  '/production/customer-orders': () => import('./views/orders/CustomerOrders.vue'),
+  '/production/need-plan': () => import('./views/production/NeedPlan.vue'),
+  '/production/items': () => import('./views/production/AllItems.vue'),
+  '/production/processing': () => import('./views/production/Processing.vue'),
+  '/production/completed': () => import('./views/production/Completed.vue'),
+  '/shipping/scan': () => import('./views/shipping/ScanShip.vue'),
+  '/shipping/scan-multi': () => import('./views/shipping/ScanMulti.vue'),
+  '/shipping/replenish': () => import('./views/shipping/Replenish.vue'),
+  '/warehouse/grids': () => import('./views/shipping/Grids.vue'),
 }
 
 export const router = createRouter({

@@ -24,7 +24,7 @@ export class ShopsService {
         platform: q.platform || undefined,
         ...(q.keyword ? { name: { contains: q.keyword, mode: 'insensitive' } } : {}),
       },
-      include: { _count: { select: { orders: true } } },
+      include: { merchant: { select: { name: true } }, _count: { select: { orders: true } } },
       orderBy: { id: 'asc' },
     });
   }
