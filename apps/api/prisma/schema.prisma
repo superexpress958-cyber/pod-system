@@ -24,6 +24,7 @@ model Factory {
   users     User[]
   roles     Role[]
   orders    Order[]
+  workProcesses WorkProcess[]
 }
 
 model Merchant {
@@ -70,6 +71,7 @@ model User {
   factory      Factory?    @relation(fields: [factoryId], references: [id])
   merchant     Merchant?   @relation(fields: [merchantId], references: [id])
   roles        Role[]
+  workClaims   WorkClaim[]
   lastLoginAt  DateTime?
   createdAt    DateTime    @default(now())
 }
@@ -301,6 +303,7 @@ model ProduceItem {
   scannedAt   DateTime? // 多品播种时已扫到
   shippedAt   DateTime?
   createdAt   DateTime        @default(now())
+  claimItems  WorkClaimItem[]
 }
 
 model ProductionPlan {
@@ -337,4 +340,79 @@ model MerchantTransaction {
   remark       String?
   operatorId   Int?
   createdAt    DateTime @default(now())
+}
+
+// ================= 员工计件 =================
+
+/// 工种 / 工序（打印、压烫、分拣、打包），每个工厂自己维护
+model WorkProcess {
+  id        Int             @id @default(autoincrement())
+  factoryId Int
+  factory   Factory         @relation(fields: [factoryId], references: [id])
+  name      String
+  sort      Int             @default(0)
+  enabled   Boolean         @default(true)
+  /// 不需要做这个工种的产品（模板 id），例如成衣不用压烫
+  excludedTemplateIds Int[]
+  claims    WorkClaim[]
+  items     WorkClaimItem[]
+  prices    WorkPrice[]
+
+  @@unique([factoryId, name])
+}
+
+/// 工价，按生效日期保留历史：改价从当天起算，以前的工钱不变
+model WorkPrice {
+  id            Int         @id @default(autoincrement())
+  processId     Int
+  process       WorkProcess @relation(fields: [processId], references: [id])
+  effectiveFrom String // YYYY-MM-DD
+  basePrice     Decimal     @db.Decimal(10, 4)
+  tiers         Json // [{ over: 1000, add: 0.1 }] 当天超过 1000 件的部分每件加 0.1
+  createdAt     DateTime    @default(now())
+
+  @@unique([processId, effectiveFrom])
+}
+
+enum WorkClaimStatus {
+  PENDING // 已认领，未完成
+  DONE // 员工已确认完成，计入当天件数
+}
+
+/// 员工的一次认领：某计划里某产品的某颜色 / 尺码，做某道工序
+model WorkClaim {
+  id          Int             @id @default(autoincrement())
+  factoryId   Int
+  userId      Int
+  user        User            @relation(fields: [userId], references: [id])
+  processId   Int
+  process     WorkProcess     @relation(fields: [processId], references: [id])
+  status      WorkClaimStatus @default(PENDING)
+  quantity    Int // 未完成时随退回 / 撤排减少；确认完成后就是计件数，不再变
+  // 认领时的快照，计划或订单以后变动也能看懂记录
+  planName    String
+  productName String
+  colorName   String
+  sizeName    String
+  claimedAt   DateTime        @default(now())
+  doneAt      DateTime?
+  workDate    String? // 计入哪一天（YYYY-MM-DD，按服务器时区）
+  items       WorkClaimItem[]
+
+  @@index([factoryId, workDate])
+  @@index([userId, status])
+}
+
+/// 认领到的每一件。唯一约束保证同一件的同一道工序只能被一个人认领
+model WorkClaimItem {
+  id            Int         @id @default(autoincrement())
+  claimId       Int
+  claim         WorkClaim   @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  processId     Int
+  process       WorkProcess @relation(fields: [processId], references: [id])
+  produceItemId Int
+  produceItem   ProduceItem @relation(fields: [produceItemId], references: [id], onDelete: Cascade)
+
+  @@unique([produceItemId, processId])
+  @@index([claimId])
 }
