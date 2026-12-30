@@ -4,7 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { api } from '../../api'
 import { useAuth } from '../../stores/auth'
-import { fmtTime, money, ymd } from '../../utils/format'
+import { fmtTime, dollar, ymd } from '../../utils/format'
 
 const auth = useAuth()
 const canManage = computed(() => auth.can('work-stats:manage'))
@@ -54,12 +54,12 @@ async function reopen(c: any) {
           </el-table-column>
           <el-table-column prop="total" label="合计件数" min-width="90" />
           <el-table-column v-if="d.showWage" label="工钱" min-width="120">
-            <template #default="{ row }"><b>{{ money(row.wage) }}</b><div v-if="row.unpriced" class="warn">有工种没设工价</div></template>
+            <template #default="{ row }"><b>{{ dollar(row.wage) }}</b><div v-if="row.unpriced" class="warn">有工种没设工价</div></template>
           </el-table-column>
           <el-table-column prop="pending" label="现在未完成" min-width="100" />
         </el-table>
         <p v-if="d.workers.length" class="muted">
-          全部合计：<span v-for="p in d.processes" :key="p.id">{{ p.name }} {{ sumOf(p.id) }} 件　</span><template v-if="d.showWage">工钱 {{ money(d.workers.reduce((n: number, w: any) => n + w.wage, 0)) }}</template>
+          全部合计：<span v-for="p in d.processes" :key="p.id">{{ p.name }} {{ sumOf(p.id) }} 件　</span><template v-if="d.showWage">工钱 {{ dollar(d.workers.reduce((n: number, w: any) => n + w.wage, 0)) }}</template>
         </p>
 
         <h4>未完成的认领（{{ d.pending.length }}）</h4>

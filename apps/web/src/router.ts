@@ -33,6 +33,12 @@ const pages: Record<string, () => Promise<any>> = {
   '/shipping/scan': () => import('./views/shipping/ScanShip.vue'),
   '/shipping/scan-multi': () => import('./views/shipping/ScanMulti.vue'),
   '/shipping/replenish': () => import('./views/shipping/Replenish.vue'),
+  // 库存台账
+  '/ledger/entry': () => import('./views/ledger/Entry.vue'),
+  '/ledger/stock': () => import('./views/ledger/Stock.vue'),
+  '/ledger/settle': () => import('./views/ledger/Settle.vue'),
+  '/ledger/log': () => import('./views/ledger/Log.vue'),
+  '/ledger/setup': () => import('./views/ledger/Setup.vue'),
   // 员工计件
   '/piecework/claim': () => import('./views/piecework/Claim.vue'),
   '/piecework/stats': () => import('./views/piecework/Stats.vue'),
