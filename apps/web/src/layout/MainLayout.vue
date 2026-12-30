@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { api, ACCOUNT_TYPE_LABEL } from '../api'
@@ -17,6 +17,10 @@ function logout() {
   auth.logout()
   router.replace('/login')
 }
+
+// 手机上菜单收起，点按钮从左侧滑出
+const drawer = ref(false)
+watch(() => route.path, () => (drawer.value = false))
 
 const pwdVisible = ref(false)
 const pwd = reactive({ oldPassword: '', newPassword: '' })
@@ -37,15 +41,21 @@ async function changePassword() {
         </el-menu>
       </el-scrollbar>
     </el-aside>
-    <el-container>
+    <el-drawer v-model="drawer" direction="ltr" size="240px" :with-header="false" body-class="drawer-menu">
+      <el-menu :default-active="route.path" router background-color="#1f2d3d" text-color="#bfcbd9" active-text-color="#fff">
+        <MenuTree :items="p.menus" />
+      </el-menu>
+    </el-drawer>
+    <el-container class="content">
       <el-header class="header">
-        <div>
-          <el-tag :type="tagType" effect="dark">{{ ACCOUNT_TYPE_LABEL[p.accountType] }}</el-tag>
+        <div class="left">
+          <el-button class="menu-btn" @click="drawer = true">菜单</el-button>
+          <el-tag class="acct" :type="tagType" effect="dark">{{ ACCOUNT_TYPE_LABEL[p.accountType] }}</el-tag>
           <span class="org">{{ p.orgName }}</span>
           <span class="title">{{ titles[route.path] }}</span>
         </div>
         <el-dropdown>
-          <span class="user">{{ p.nickname || p.username }}（{{ p.roles.join('、') || '无角色' }}）</span>
+          <span class="user">{{ p.nickname || p.username }}<span class="role">（{{ p.roles.join('、') || '无角色' }}）</span></span>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item @click="pwdVisible = true">修改密码</el-dropdown-item>
@@ -78,4 +88,15 @@ async function changePassword() {
 .org { margin: 0 12px 0 8px; font-weight: 600; }
 .title { color: #909399; }
 .user { cursor: pointer; }
+.content { min-width: 0; }
+.menu-btn { display: none; }
+@media (max-width: 768px) {
+  .aside, .acct, .role, .org { display: none; }
+  .menu-btn { display: inline-flex; margin-right: 10px; }
+  .header { padding: 0 12px; }
+}
+</style>
+<style>
+.drawer-menu { padding: 0 !important; background: #1f2d3d; }
+.drawer-menu .el-menu { border-right: none; }
 </style>

@@ -84,6 +84,14 @@ export const MENUS: MenuItem[] = [
     ],
   },
   {
+    key: 'piecework', title: '员工计件', accountTypes: [F],
+    children: [
+      { key: 'work-claim', title: '认领干活', path: '/piecework/claim' },
+      { key: 'work-stats', title: '计件统计', path: '/piecework/stats' },
+      { key: 'work-process', title: '工种和工价', path: '/piecework/processes' },
+    ],
+  },
+  {
     key: 'shipping', title: '扫码发货', accountTypes: [F],
     children: [
       { key: 'scan-ship', title: '单品扫码发货', path: '/shipping/scan' },

@@ -2,6 +2,7 @@ import { BadRequestException, Body, Controller, ForbiddenException, Get, Injecta
 import bcrypt from 'bcryptjs';
 import { IsBoolean, IsOptional, IsString, MinLength } from 'class-validator';
 import { AuthUser, CurrentUser, RequirePerms } from '../common/current-user.js';
+import { FACTORY_ROLES } from '../piecework/claim-helpers.js';
 import { PrismaService } from '../common/prisma.service.js';
 
 class OrgDto {
@@ -44,6 +45,7 @@ export class OrgsService {
   async createFactory(dto: OrgDto) {
     const f = await this.prisma.factory.create({ data: { name: dto.name, country: dto.country, remark: dto.remark, enabled: dto.enabled ?? true } });
     await this.bootstrapAdmin('FACTORY', f.id, dto);
+    await this.prisma.role.createMany({ data: FACTORY_ROLES.map((r) => ({ ...r, factoryId: f.id })) });
     return f;
   }
   updateFactory(id: number, dto: OrgDto) {

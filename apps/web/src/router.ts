@@ -33,6 +33,10 @@ const pages: Record<string, () => Promise<any>> = {
   '/shipping/scan': () => import('./views/shipping/ScanShip.vue'),
   '/shipping/scan-multi': () => import('./views/shipping/ScanMulti.vue'),
   '/shipping/replenish': () => import('./views/shipping/Replenish.vue'),
+  // 员工计件
+  '/piecework/claim': () => import('./views/piecework/Claim.vue'),
+  '/piecework/stats': () => import('./views/piecework/Stats.vue'),
+  '/piecework/processes': () => import('./views/piecework/Processes.vue'),
   '/warehouse/grids': () => import('./views/shipping/Grids.vue'),
 }
 

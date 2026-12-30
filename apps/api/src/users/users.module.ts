@@ -102,6 +102,7 @@ export class UsersService {
   async remove(user: AuthUser, id: number) {
     if (id === user.id) throw new BadRequestException('不能删除自己');
     await this.findOwned(user, id);
+    if (await this.prisma.workClaim.count({ where: { userId: id } })) throw new BadRequestException('这个员工有计件记录，不能删除，请改为停用');
     await this.prisma.user.delete({ where: { id } });
     return { ok: true };
   }

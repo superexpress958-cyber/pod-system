@@ -14,7 +14,9 @@ async function submit() {
   loading.value = true
   try {
     await auth.login(form.username, form.password)
-    router.replace((route.query.redirect as string) || '/dashboard')
+    // 计件员工（不看生产计划的）登录后直接进认领页面
+    const home = auth.can('work-claim:view') && !auth.can('processing:view') ? '/piecework/claim' : '/dashboard'
+    router.replace((route.query.redirect as string) || home)
   } finally {
     loading.value = false
   }

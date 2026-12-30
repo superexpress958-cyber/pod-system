@@ -27,3 +27,12 @@ export function dueInfo(due?: string | null, done = false) {
   if (h < 24) return { text: `剩 ${Math.floor(h)} 小时`, type: 'warning' as const }
   return { text: `剩 ${Math.floor(h / 24)} 天 ${Math.floor(h % 24)} 小时`, type: 'success' as const }
 }
+
+/** 工价说明，例如 “¥0.5/件；满 1000 件后，超出部分 ¥0.6/件” */
+export function priceText(rule?: { basePrice: number; tiers: { over: number; add: number }[] } | null) {
+  if (!rule) return '还没设工价'
+  const n = (x: number) => '¥' + Number(x.toFixed(4))
+  return [`${n(rule.basePrice)}/件`, ...rule.tiers.map((t) => `满 ${t.over} 件后，超出部分 ${n(rule.basePrice + t.add)}/件`)].join('；')
+}
+/** 本地日期 YYYY-MM-DD */
+export const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

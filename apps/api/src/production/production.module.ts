@@ -9,6 +9,7 @@ import { AuthUser, CurrentUser, RequirePerms } from '../common/current-user.js';
 import { PrismaService } from '../common/prisma.service.js';
 import { UPLOAD_DIR } from '../files/files.module.js';
 import { ORDER_LIST_INCLUDE } from '../orders/orders.module.js';
+import { dropPendingClaims } from '../piecework/claim-helpers.js';
 import { recomputeOrderStatus, recomputePlan, yymmdd } from '../orders/order-helpers.js';
 
 class CreatePlanDto { @IsString() name: string; @IsArray() @ArrayNotEmpty() @IsInt({ each: true }) itemIds: number[]; }
@@ -140,6 +141,7 @@ export class ProductionService {
     if (await this.prisma.produceItem.count({ where: { planId: id, status: 'SHIPPED' } })) throw new BadRequestException('计划里已有发货的件，不能删除');
     await this.prisma.$transaction(async (tx) => {
       const items = await tx.produceItem.findMany({ where: { planId: id } });
+      await dropPendingClaims(tx, items.map((i) => i.id));
       await tx.produceItem.updateMany({ where: { planId: id, status: 'IN_PLAN' }, data: { status: 'NEED_PLAN', planId: null } });
       await tx.produceItem.updateMany({ where: { planId: id }, data: { planId: null } });
       await tx.productionPlan.delete({ where: { id } });
@@ -153,6 +155,7 @@ export class ProductionService {
     const fid = factoryOf(u);
     const items = await this.prisma.produceItem.findMany({ where: { id: { in: ids }, factoryId: fid, status: 'IN_PLAN' } });
     await this.prisma.$transaction(async (tx) => {
+      await dropPendingClaims(tx, items.map((i) => i.id));
       await tx.produceItem.updateMany({ where: { id: { in: items.map((i) => i.id) } }, data: { status: 'NEED_PLAN', planId: null, scannedAt: null } });
       for (const oid of new Set(items.map((i) => i.orderId))) await recomputeOrderStatus(tx, oid);
       for (const pid of new Set(items.map((i) => i.planId))) await recomputePlan(tx, pid);
@@ -313,6 +316,7 @@ export class ProductionService {
       const n = await this.prisma.produceItem.count({ where: { barcode: { startsWith: base + 'R' } } });
       const barcode = `${base}R${n + 1}`;
       await this.prisma.$transaction(async (tx) => {
+        await dropPendingClaims(tx, [it.id]);
         await tx.produceItem.update({ where: { id: it.id }, data: { status: 'CANCELLED' } });
         await tx.produceItem.create({ data: { barcode, orderId: it.orderId, orderItemId: it.orderItemId, factoryId: fid, isReplenish: true } });
         if (order.status === 'SHIPPED') await tx.order.update({ where: { id: order.id }, data: { status: 'IN_PRODUCTION', shippedAt: null } });

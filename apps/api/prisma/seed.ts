@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FACTORY_ROLES } from '../src/piecework/claim-helpers.js';
 
 const prisma = new PrismaClient();
 const pwd = (p: string) => bcrypt.hash(p, 10);
@@ -24,6 +25,7 @@ async function seedUsers() {
   const factory = await prisma.factory.create({ data: { name: '演示工厂', country: 'CA' } });
   const fAdmin = await prisma.role.create({ data: { name: '管理员', accountType: 'FACTORY', factoryId: factory.id, isAdmin: true, permissions: [] } });
   await prisma.role.create({ data: { name: '发货员', accountType: 'FACTORY', factoryId: factory.id, permissions: ['scan-ship:view', 'scan-ship:manage', 'scan-multi:view', 'scan-multi:manage', 'processing:view'] } });
+  await prisma.role.createMany({ data: FACTORY_ROLES.map((r) => ({ ...r, factoryId: factory.id })) });
   await prisma.user.create({ data: { username: 'factory', nickname: '工厂管理员', accountType: 'FACTORY', factoryId: factory.id, passwordHash: await pwd('factory123'), roles: { connect: { id: fAdmin.id } } } });
 
   const merchant = await prisma.merchant.create({ data: { name: '演示商户' } });
