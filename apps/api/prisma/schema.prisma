@@ -25,6 +25,9 @@ model Factory {
   roles     Role[]
   orders    Order[]
   workProcesses WorkProcess[]
+  stockClients  StockClient[]
+  stockSkus     StockSku[]
+  stockEntries  StockEntry[]
 }
 
 model Merchant {
@@ -72,6 +75,8 @@ model User {
   merchant     Merchant?   @relation(fields: [merchantId], references: [id])
   roles        Role[]
   workClaims   WorkClaim[]
+  stockEntries StockEntry[] @relation("entryBy")
+  stockVoids   StockEntry[] @relation("entryVoidBy")
   lastLoginAt  DateTime?
   createdAt    DateTime    @default(now())
 }
@@ -415,4 +420,83 @@ model WorkClaimItem {
 
   @@unique([produceItemId, processId])
   @@index([claimId])
+}
+
+// ================= 库存台账 =================
+
+/// 台账里的客户：每个客户各自一份库存，客户之间调货会产生欠款
+model StockClient {
+  id        Int      @id @default(autoincrement())
+  factoryId Int
+  factory   Factory  @relation(fields: [factoryId], references: [id])
+  name      String
+  sort      Int      @default(0)
+  createdAt DateTime @default(now())
+  entries   StockEntry[] @relation("client")
+  outgoing  StockEntry[] @relation("from")
+  incoming  StockEntry[] @relation("to")
+
+  @@unique([factoryId, name])
+}
+
+model StockSku {
+  id        Int              @id @default(autoincrement())
+  factoryId Int
+  factory   Factory          @relation(fields: [factoryId], references: [id])
+  style     String
+  color     String
+  size      String
+  price     Decimal          @default(0) @db.Decimal(10, 2) // 调货结算单价
+  archived  Boolean          @default(false)
+  lines     StockEntryLine[]
+
+  @@unique([factoryId, style, color, size])
+}
+
+enum StockEntryType {
+  TRANSFER // 调货：from 出货，to 收货，to 欠 from
+  IN // 入库
+  OUT // 出库
+  ADJUST // 盘点：lines.qty 是和账面的差额
+  PAY // 付款：from 付给 to，抵扣欠款
+}
+
+/// 流水。只增不改，录错就作废；库存和欠款都由没作废的流水算出来
+model StockEntry {
+  id          Int              @id @default(autoincrement())
+  factoryId   Int
+  factory     Factory          @relation(fields: [factoryId], references: [id])
+  type        StockEntryType
+  clientId    Int?
+  client      StockClient?     @relation("client", fields: [clientId], references: [id])
+  fromId      Int?
+  from        StockClient?     @relation("from", fields: [fromId], references: [id])
+  toId        Int?
+  to          StockClient?     @relation("to", fields: [toId], references: [id])
+  amount      Decimal          @default(0) @db.Decimal(12, 2)
+  note        String?
+  createdById Int
+  createdBy   User             @relation("entryBy", fields: [createdById], references: [id])
+  createdAt   DateTime         @default(now())
+  voidedAt    DateTime?
+  voidedById  Int?
+  voidedBy    User?            @relation("entryVoidBy", fields: [voidedById], references: [id])
+  lines       StockEntryLine[]
+
+  @@index([factoryId, createdAt])
+}
+
+model StockEntryLine {
+  id      Int        @id @default(autoincrement())
+  entryId Int
+  entry   StockEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  skuId   Int
+  sku     StockSku   @relation(fields: [skuId], references: [id])
+  qty     Int
+  price   Decimal    @db.Decimal(10, 2) // 当时的单价，以后改价不影响旧流水
+  counted Int? // 盘点：实盘数
+  was     Int? // 盘点：当时账面数
+
+  @@index([skuId])
+  @@index([entryId])
 }

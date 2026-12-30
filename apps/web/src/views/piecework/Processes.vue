@@ -65,11 +65,11 @@ async function save() {
     <el-dialog v-model="visible" :title="form.id ? `设置：${form.name}` : '新增工种'" width="min(560px, 94vw)">
       <el-form label-width="100px">
         <el-form-item label="工种名称"><el-input v-model="form.name" maxlength="20" /></el-form-item>
-        <el-form-item label="单价"><el-input-number v-model="form.basePrice" :min="0" :precision="4" :step="0.1" /><span style="margin-left: 8px">元 / 件</span></el-form-item>
+        <el-form-item label="单价"><el-input-number v-model="form.basePrice" :min="0" :precision="4" :step="0.1" /><span style="margin-left: 8px">$ / 件</span></el-form-item>
         <el-form-item label="超量涨价">
           <div v-for="(t, i) in form.tiers" :key="i" class="tier">
             当天满 <el-input-number v-model="t.over" :min="1" :precision="0" :controls="false" style="width: 90px" /> 件后，超出部分每件加
-            <el-input-number v-model="t.add" :min="0" :precision="4" :controls="false" style="width: 90px" /> 元
+            <el-input-number v-model="t.add" :min="0" :precision="4" :controls="false" style="width: 90px" /> $
             <el-button link type="danger" @click="form.tiers.splice(i, 1)">删除</el-button>
           </div>
           <el-button @click="form.tiers.push({ over: undefined, add: undefined })">加一档</el-button>

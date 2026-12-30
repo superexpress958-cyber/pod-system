@@ -4,7 +4,7 @@ import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { api } from '../../api'
 import { useAuth } from '../../stores/auth'
-import { fmtTime, money, priceText, ymd } from '../../utils/format'
+import { fmtTime, dollar, priceText, ymd } from '../../utils/format'
 
 const auth = useAuth()
 const canClaim = computed(() => auth.can('work-claim:manage'))
@@ -169,7 +169,7 @@ onUnmounted(() => clearInterval(timer))
   <div class="page work">
     <div v-if="mine" class="today">
       <div><div class="big">{{ mine.quantity }}</div>今天完成（件）</div>
-      <div><div class="big">{{ mine.unpriced && !mine.wage ? '—' : money(mine.wage) }}</div>今天工钱</div>
+      <div><div class="big">{{ mine.unpriced && !mine.wage ? '—' : dollar(mine.wage) }}</div>今天工钱</div>
       <div><div class="big">{{ mine.pending.reduce((n: number, c: any) => n + c.quantity, 0) }}</div>未完成（件）</div>
     </div>
 
@@ -239,7 +239,7 @@ onUnmounted(() => clearInterval(timer))
         </div>
         <el-date-picker v-model="range" type="daterange" value-format="YYYY-MM-DD" :clearable="false" unlink-panels style="width: 100%; max-width: 320px; margin: 8px 0" />
         <template v-if="history">
-          <div class="sum">完成 <b>{{ history.quantity }}</b> 件，应得 <b>{{ money(history.wage) }}</b></div>
+          <div class="sum">完成 <b>{{ history.quantity }}</b> 件，应得 <b>{{ dollar(history.wage) }}</b></div>
           <el-alert v-if="history.unpriced" type="warning" :closable="false" title="有的工种还没设工价，这部分没有算进应得金额。" style="margin-bottom: 8px" />
           <div class="label">现在的工价（按当天同一工种的件数算）</div>
           <div v-for="p in history.prices" :key="p.processId" class="muted">{{ p.name }}：{{ priceText(p.rule) }}</div>
@@ -247,7 +247,7 @@ onUnmounted(() => clearInterval(timer))
           <el-empty v-if="!history.days.length" :image-size="60" description="这段时间没有完成的活" />
           <div v-for="d in history.days" :key="d.day + d.processId" class="line">
             <div>{{ d.day }} · {{ d.processName }}<div class="muted">{{ priceText(d.rule) }}</div></div>
-            <div class="right">{{ d.quantity }} 件<div><b>{{ money(d.wage) }}</b></div></div>
+            <div class="right">{{ d.quantity }} 件<div><b>{{ dollar(d.wage) }}</b></div></div>
           </div>
           <template v-if="history.done.length">
             <div class="label">明细</div>

@@ -101,6 +101,16 @@ export const MENUS: MenuItem[] = [
     ],
   },
   {
+    key: 'ledger', title: '库存台账', accountTypes: [F],
+    children: [
+      { key: 'ledger-entry', title: '录入', path: '/ledger/entry' },
+      { key: 'ledger-stock', title: '库存', path: '/ledger/stock' },
+      { key: 'ledger-settle', title: '结算', path: '/ledger/settle' },
+      { key: 'ledger-log', title: '流水', path: '/ledger/log' },
+      { key: 'ledger-setup', title: '客户和 SKU', path: '/ledger/setup' },
+    ],
+  },
+  {
     key: 'warehouse', title: '仓储管理', accountTypes: [F],
     children: [
       { key: 'stock-products', title: '仓库产品', path: '/warehouse/products' },
